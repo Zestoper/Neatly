@@ -80,9 +80,11 @@ os.makedirs(_UPLOAD_DIR, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=_UPLOAD_DIR), name="uploads")
 
 _FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:5173")
+# 도메인을 옮겨도 예전 주소(vercel.app)가 계속 동작하도록 CORS_ORIGINS 에 쉼표로 더 넣을 수 있게 한다
+_EXTRA_ORIGINS = [o.strip().rstrip("/") for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[_FRONTEND_URL],
+    allow_origins=[_FRONTEND_URL.rstrip("/"), *_EXTRA_ORIGINS],
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
 )
