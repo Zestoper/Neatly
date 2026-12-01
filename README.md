@@ -4,7 +4,7 @@ AI 기반 문서 관리 플랫폼. 문서 업로드, Gmail 연동, AI 요약·�
 ## 시연 영상
 https://github.com/user-attachments/assets/dd162714-f86d-4e3a-a5b9-10f5ddbdd893
 
-**서비스**: https://neatly-wheat.vercel.app
+**서비스**: https://neatly.junyoungp.dev
 > 백엔드는 Render 무료 플랜이라 처음 접속 시 서버가 깨어나는 데 최대 1분 정도 걸립니다.
 
 ---
