@@ -10,6 +10,17 @@ from routers.auth import get_current_user, get_db
 
 router = APIRouter()
 
+# 회원가입은 아래 메일 서비스 주소만 받는다 (프론트 my-app/src/constants/emailDomains.ts와 같은 목록)
+# 카카오 · Google 소셜 로그인은 이 제한을 받지 않는다
+ALLOWED_EMAIL_DOMAINS = {
+    "naver.com", "gmail.com", "daum.net", "hanmail.net", "kakao.com", "nate.com",
+    "icloud.com", "me.com", "outlook.com", "hotmail.com", "live.com", "yahoo.com",
+}
+DOMAIN_ERROR = "naver · gmail · daum 같은 메일 서비스 주소로만 가입할 수 있어요."
+
+def email_domain_allowed(email: str) -> bool:
+    return email.rsplit("@", 1)[-1].lower() in ALLOWED_EMAIL_DOMAINS
+
 class UserCreate(BaseModel):
     email: EmailStr
     password: str
@@ -87,13 +98,17 @@ def search_users(
 # 회원가입 첫 단계에서 이메일을 입력하자마자 이미 가입된 주소인지 알려 준다 (가입 때 검사와 같은 기준)
 @router.get("/register/check-email")
 def check_email(email: EmailStr, db: Session = Depends(get_db)):
+    if not email_domain_allowed(email):
+        return {"available": False, "reason": "domain", "detail": DOMAIN_ERROR}
     exists = db.query(User.id).filter(User.email == email).first() is not None
-    return {"available": not exists}
+    return {"available": not exists, "reason": "taken" if exists else None}
 
 @router.post("/register")
 def register(user: UserCreate, db: Session = Depends(get_db)):
     if len(user.password) < 8:
         raise HTTPException(status_code=400, detail="비밀번호는 8자 이상이어야 합니다.")
+    if not email_domain_allowed(user.email):
+        raise HTTPException(status_code=400, detail=DOMAIN_ERROR)
     if db.query(User).filter(User.email == user.email).first():
         raise HTTPException(status_code=400, detail="이미 존재하는 이메일입니다.")
 
