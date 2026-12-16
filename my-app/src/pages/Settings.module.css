@@ -161,3 +161,10 @@
     flex-wrap: wrap;
   }
 }
+
+/* 지원 메일 안내 (Gmail만) */
+.gmailNote {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--color-text-gray);
+}

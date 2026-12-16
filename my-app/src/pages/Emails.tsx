@@ -288,6 +288,7 @@ export default function Emails() {
                     <p className={styles.gateText}>
                         Gmail을 연결하면 이메일을 자동으로 문서로 정리할 수 있어요.
                     </p>
+                    <p className={styles.gateNote}>네이버 · 다음 메일은 아직 연결할 수 없어요. 지금은 Gmail만 지원해요.</p>
                     <button className={styles.connectButton} onClick={handleConnect}>
                         Gmail 연결하기
                     </button>

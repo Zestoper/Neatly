@@ -152,6 +152,8 @@ export default function Register() {
                         </a>
                     </div>
 
+                    <p className={styles.mailNote}>메일 정리는 Gmail만 연결할 수 있어요. Gmail을 쓴다면 Google로 시작하기가 가장 편해요.</p>
+
                     <div className={styles.socialDivider}><span>또는 이메일로 가입</span></div>
 
                     <label className={styles.field}>
@@ -172,7 +174,7 @@ export default function Register() {
                         {emailStatus === "checking" && <span>확인하는 중…</span>}
                         {emailStatus === "ok" && <span className={styles.emailOk}><Check size={14} /> 가입할 수 있는 이메일이에요</span>}
                         {emailStatus === "domain" && (
-                            <span className={styles.emailTaken}>naver · gmail · daum 같은 메일 서비스 주소로만 가입할 수 있어요.</span>
+                            <span className={styles.emailTaken}>naver · gmail · daum 같은 메일 주소로만 가입할 수 있어요. 회사 Google 계정은 위의 Google로 시작하기를 눌러 주세요.</span>
                         )}
                         {emailStatus === "taken" && (
                             <span className={styles.emailTaken}>

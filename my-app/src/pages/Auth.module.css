@@ -271,6 +271,15 @@
   color: var(--color-text-gray);
 }
 
+/* 메일 연동 안내 (Gmail만) */
+.mailNote {
+  margin: -2px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-gray);
+  text-align: center;
+}
+
 /* ── 이메일 중복 확인 안내 ── */
 .input[aria-invalid="true"] {
   border-color: #d93025;
