@@ -1,55 +1,259 @@
-.page {
+/* ── 로그인 · 회원가입 공통 틀 (components/AuthShell.tsx) ── */
+.shell {
+  /* 로그인 전 화면이라 다크 모드와 상관없이 밝게 고정 (index.css :root 밝은 값과 같음) */
+  --color-text: #1f1f1f;
+  --color-text-gray: #5f6368;
+  --color-bg: #fff;
+  --color-elevated: #fff;
+  --color-sidebar: #f0f4f9;
+  --color-border: #e1e5ea;
+  --color-hover: #e9eef6;
+  --color-button: #1a73e8;
+  --color-button-text: #fff;
+  --color-accent: #1a73e8;
+  --color-accent-strong: #0b57d0;
+  --color-accent-soft: #e8f0fe;
+  --color-on-accent: #fff;
+  color-scheme: light;
+
   width: 100%;
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* 왼쪽 소개 */
+.brand {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 48px;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(26, 115, 232, 0.14), transparent 45%),
+    linear-gradient(160deg, #e8f0fe 0%, #f0f4f9 60%, #f8fafd 100%);
+}
+
+.brandLogo,
+.mobileLogo {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.brandBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 460px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.brandTitle {
+  margin: 0;
+  font-size: clamp(28px, 2.8vw, 38px);
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  word-break: keep-all;
+}
+
+.brandTitle span {
+  color: var(--color-accent);
+}
+
+.points {
+  margin: 32px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.points li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.points b {
+  font-size: 15px;
+}
+
+.points p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--color-text-gray);
+}
+
+.pointIcon {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--color-bg);
+  color: var(--color-accent-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(31, 31, 31, 0.06);
+}
+
+.brandPreview {
+  margin-top: 36px;
+  background: var(--color-bg);
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: 0 12px 36px rgba(31, 31, 31, 0.08);
+}
+
+.previewHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.previewHead span {
+  font-size: 11px;
+  color: var(--color-text-gray);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.previewSummary {
+  margin-top: 10px;
+  background: var(--color-accent-soft);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.previewSummary b {
+  display: block;
+  color: var(--color-accent-strong);
+  margin-bottom: 2px;
+}
+
+.brandFoot {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-gray);
+}
+
+/* 오른쪽 폼 */
+.formSide {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-sidebar);
-  overflow-y: auto;
-  padding: 24px 16px;
+  padding: 48px 24px;
 }
 
-.card {
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  padding: 40px 36px;
-  width: 360px;
+.form {
+  width: 100%;
+  max-width: 400px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
-.title {
-  font-size: 20px;
+.mobileLogo {
+  display: none;
+  margin-bottom: 12px;
+}
+
+.formTitle {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.formSub {
+  margin: -6px 0 10px;
+  font-size: 15px;
+  color: var(--color-text-gray);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field > span {
+  font-size: 13px;
   font-weight: 600;
-  color: var(--color-text);
-  margin-bottom: 8px;
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
 }
 
 .input {
   width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+
+.input:focus {
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
 }
 
 .button {
   width: 100%;
+  height: 48px;
   justify-content: center;
-  padding: 9px 0;
-  margin-top: 4px;
+  margin-top: 6px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.button:hover {
+  opacity: 1;
+  background: var(--color-accent-strong);
+}
+
+.button:active {
+  transform: scale(0.99);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 .footer {
   text-align: center;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-gray);
-  margin-top: 4px;
+  margin: 6px 0 0;
 }
 
 .footer a {
-  color: var(--color-text);
+  color: var(--color-accent-strong);
   text-decoration: none;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .footer a:hover {
@@ -62,87 +266,131 @@
   gap: 8px;
   font-size: 13px;
   color: var(--color-text-gray);
+  cursor: pointer;
 }
 
 .checkboxRow input[type="checkbox"] {
-  width: 15px;
-  height: 15px;
-  border: 1px solid var(--color-border);
-  border-radius: 3px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-accent);
   cursor: pointer;
   padding: 0;
   flex-shrink: 0;
 }
 
-.cardWide {
-  width: 400px;
-}
-
-@media (max-width: 767px) {
-  .card,
-  .cardWide {
-    width: 100%;
-    max-width: 400px;
-    padding: 28px 20px;
-  }
-}
-
 /* ── 소셜 로그인 (카카오 · 구글) ── */
-.socialDivider {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 4px;
-    font-size: 12px;
-    color: var(--color-text-gray);
-}
-
-.socialDivider::before,
-.socialDivider::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: var(--color-border);
-}
-
 .socialRow {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .socialBtn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 12px;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .socialBtn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
 /* 카카오 공식 가이드: 노란 배경 + 검은 글자 */
 .kakaoBtn {
-    background: #fee500;
-    color: rgba(0, 0, 0, 0.85);
+  background: #fee500;
+  color: rgba(0, 0, 0, 0.85);
 }
 
 /* 구글 공식 가이드: 흰 배경 + 회색 테두리 */
 .googleBtn {
-    background: var(--color-elevated);
-    color: #1f1f1f;
-    border: 1px solid #dadce0;
+  background: #fff;
+  color: #1f1f1f;
+  border: 1px solid #dadce0;
+}
+
+.socialDivider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0;
+  font-size: 12px;
+  color: var(--color-text-gray);
+}
+
+.socialDivider::before,
+.socialDivider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+/* ── 소셜 로그인 콜백 화면 (OAuthCallback.tsx) ── */
+.page {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-sidebar);
+  padding: 24px 16px;
+}
+
+.card {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  padding: 40px 36px;
+  width: 360px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 8px;
 }
 
 .loadingText {
-    font-size: 14px;
-    color: var(--color-text-gray);
+  font-size: 14px;
+  color: var(--color-text-gray);
+}
+
+/* ── 반응형: 좁은 화면에서는 소개를 숨기고 폼만 ── */
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .brand {
+    display: none;
+  }
+
+  .mobileLogo {
+    display: block;
+  }
+
+  .formSide {
+    align-items: flex-start;
+    padding: 40px 20px;
+  }
+}
+
+@media (max-width: 420px) {
+  .fieldRow {
+    grid-template-columns: 1fr;
+  }
 }
