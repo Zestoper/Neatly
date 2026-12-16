@@ -4,6 +4,7 @@ import { Mail, X } from "lucide-react";
 import { api } from "../api/client";
 import { getMe } from "../api/auth";
 import styles from "./GmailConnectModal.module.css";
+import { hasPendingQuestion } from "./aiPanel";
 
 // 이번 접속에서 이미 보여줬는지 / '다시 보지 않기'를 눌렀는지 (브라우저별 편의 기능이라 저장 실패해도 동작에는 문제 없음)
 const SESSION_KEY = "gmail_connect_prompt_shown";
@@ -29,6 +30,8 @@ export default function GmailConnectModal() {
 
     useEffect(() => {
         if (safeGet(sessionStorage, SESSION_KEY)) return;
+        // 로그인 화면에서 AI 질문을 들고 왔으면 답부터 보여 주고 이번에는 Gmail 안내를 건너뛴다
+        if (hasPendingQuestion()) return;
         getMe()
             .then((me) => {
                 if (me.gmail_access_token) return;

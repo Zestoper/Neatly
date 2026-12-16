@@ -11,7 +11,7 @@ import { useToast } from "../context/ToastContext";
 import styles from "./Dashboard.module.css";
 import { Clock, FileText, Mail, Search, Sparkles, Check } from "lucide-react";
 import AiChatFab from "../components/AiChatFab";
-import { openAiPanel } from "../components/aiPanel";
+import { openAiPanel, takePendingQuestion } from "../components/aiPanel";
 
 type Tag = {
     id: string;
@@ -80,9 +80,27 @@ export default function Dashboard() {
     const [syncStatus, setSyncStatus] = useState<{ last_sync: string | null; new_count: number } | null>(null);
     const [syncingGmail, setSyncingGmail] = useState(false);
 
-    const { showToast } = useToast();
+    const { showToast, showCalendarAlert } = useToast();
     const plan = localStorage.getItem("plan") ?? "FREE";
     const isPremium = plan === "PREMIUM";
+
+    // 로그인 화면에서 적어 둔 질문이 있으면 AI 패널을 열어 바로 물어본다
+    // 패널(AiChatFab)은 불러오기가 끝난 뒤에 그려지니까 loading이 끝난 다음에 꺼낸다
+    useEffect(() => {
+        if (loading) return;
+        const pending = takePendingQuestion();
+        if (!pending) return;
+        if (plan === "STANDARD" || plan === "PREMIUM") {
+            // 패널이 이벤트를 받을 준비가 된 뒤에 보낸다 (질문은 이미 꺼냈으니 취소하지 않는다)
+            window.setTimeout(() => openAiPanel(pending), 0);
+            return;
+        }
+        showCalendarAlert(
+            "AI 질문은 Standard부터",
+            `"${pending}" 질문은 Standard 플랜부터 물어볼 수 있어요.`,
+            [{ label: "요금제 보기", path: "/plans" }],
+        );
+    }, [loading, plan, showCalendarAlert]);
 
     const [briefing, setBriefing] = useState<{ id: string | null; title: string; content: string; due_tasks?: DueTask[] } | null>(null);
     const [briefingLoading, setBriefingLoading] = useState(false);
