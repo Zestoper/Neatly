@@ -59,7 +59,7 @@
 
 .saveButton {
   background: var(--color-text);
-  color: #fff;
+  color: var(--color-bg);
   border: none;
   padding: 8px 20px;
   border-radius: 6px;

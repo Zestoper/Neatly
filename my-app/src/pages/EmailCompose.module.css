@@ -103,7 +103,7 @@
 
 .generateButton:hover:not(:disabled) {
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 
 .generateButton:disabled {
@@ -115,7 +115,7 @@
   font-size: 13px;
   color: #d93025;
   padding: 10px 14px;
-  background: #fde8e8;
+  background: var(--color-danger-soft);
   border-radius: 8px;
   margin: 0;
 }
@@ -155,7 +155,7 @@
   font-weight: 600;
   padding: 10px 28px;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   border: none;
   border-radius: 8px;
   cursor: pointer;

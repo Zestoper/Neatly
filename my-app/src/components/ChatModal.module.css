@@ -10,7 +10,7 @@
   height: 52px;
   border-radius: 50%;
   background: var(--color-text);
-  color: #fff;
+  color: var(--color-bg);
   border: none;
   cursor: pointer;
   display: flex;
@@ -187,7 +187,7 @@
   font-size: 13px;
   font-weight: 600;
   background: var(--color-text);
-  color: #fff;
+  color: var(--color-bg);
   border: none;
   border-radius: 10px;
   cursor: pointer;
@@ -253,7 +253,7 @@
 .friendAvatar {
   width: 44px;
   height: 44px;
-  background: linear-gradient(135deg, #e8e7ff 0%, #d4d4ff 100%);
+  background: var(--color-accent-soft);
   color: var(--color-accent);
   display: flex;
   align-items: center;
@@ -336,7 +336,7 @@
   height: 18px;
   border-radius: 9px;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   font-size: 10px;
   font-weight: 700;
   display: flex;
@@ -399,7 +399,7 @@
   font-size: 12.5px;
   font-weight: 600;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   border: none;
   border-radius: 8px;
   cursor: pointer;
@@ -468,7 +468,7 @@
 }
 
 .leaveBtn:hover {
-  background: #fee2e2;
+  background: var(--color-danger-soft);
   color: #ef4444;
   opacity: 1;
 }
@@ -600,7 +600,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #e8e7ff 0%, #d4d4ff 100%);
+  background: var(--color-accent-soft);
   color: var(--color-accent);
   display: flex;
   align-items: center;
@@ -613,7 +613,7 @@
 
 .bubbleMe {
   background: var(--color-text);
-  color: #fff;
+  color: var(--color-bg);
   padding: 9px 13px;
   border-radius: 18px 18px 4px 18px;
   word-break: break-word;
@@ -718,7 +718,7 @@
   height: 40px;
   border-radius: 50%;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   border: none;
   cursor: pointer;
   display: flex;
@@ -727,7 +727,7 @@
   flex-shrink: 0;
   padding: 0;
   transition: opacity 0.12s, transform 0.12s;
-  box-shadow: 0 2px 8px rgba(94,94,246,0.3);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-accent) 30%, transparent);
 }
 
 .sendBtn:not(:disabled):hover {
@@ -911,7 +911,7 @@
 }
 
 .friendMenuItemDanger:hover {
-  background: #fee2e2;
+  background: var(--color-danger-soft);
 }
 
 .friendSection {

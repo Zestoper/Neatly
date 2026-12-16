@@ -41,7 +41,7 @@
   font-family: inherit;
   font-weight: 500;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   border: none;
   border-radius: 8px;
   cursor: pointer;
