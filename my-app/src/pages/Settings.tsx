@@ -244,6 +244,7 @@ export default function Settings() {
                         </button>
                     )}
                 </div>
+                <p className={styles.gmailNote}>네이버 · 다음 메일은 아직 연결할 수 없어요. 지금은 Gmail만 지원해요. 가입한 이메일과 다른 Google 계정도 연결할 수 있어요.</p>
             </section>
 
             {confirmModal && (

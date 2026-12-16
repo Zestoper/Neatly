@@ -445,3 +445,10 @@
     flex-shrink: 1;
   }
 }
+
+/* 지원 메일 안내 (Gmail만) */
+.gateNote {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-gray);
+}

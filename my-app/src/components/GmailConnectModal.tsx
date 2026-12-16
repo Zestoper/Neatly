@@ -83,6 +83,7 @@ export default function GmailConnectModal() {
                         <li>AI 답장 초안 · 오늘의 브리핑</li>
                     </ul>
                 )}
+                <p className={styles.note}>네이버 · 다음 메일은 아직 연결할 수 없어요. 지금은 Gmail만 지원해요.</p>
                 <div className={styles.actions}>
                     {!expired && <button className={styles.textBtn} onClick={() => close(true)}>다시 보지 않기</button>}
                     <button className={styles.laterBtn} onClick={() => close()}>나중에</button>
