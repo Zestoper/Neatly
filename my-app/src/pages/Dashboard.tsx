@@ -9,7 +9,9 @@ import { EMAILS_CHANGED, notifyEmailsChanged } from "../api/emails";
 import { getTodayEvents, deleteEvent, type CalendarEvent } from "../api/calendar";
 import { useToast } from "../context/ToastContext";
 import styles from "./Dashboard.module.css";
-import { Clock } from "lucide-react";
+import { Clock, FileText, Mail, Search, Sparkles, Check } from "lucide-react";
+import AiChatFab from "../components/AiChatFab";
+import { openAiPanel } from "../components/aiPanel";
 
 type Tag = {
     id: string;
@@ -20,6 +22,7 @@ type Document = {
     id: string;
     title: string;
     created_at: string;
+    sender?: string | null;
     tags: Tag[];
 };
 
@@ -41,6 +44,7 @@ export default function Dashboard() {
     const [loading, setLoading] = useState(true);
     const [userName, setUserName] = useState<string | null>(null);
     const [folders, setFolders] = useState<Folder[]>([]);
+    const [query, setQuery] = useState("");
 
     useEffect(() => {
         const token = localStorage.getItem("token");
@@ -285,71 +289,167 @@ export default function Dashboard() {
 
     if (loading) return <p>불러오는 중...</p>;
 
+    const canAsk = plan === "STANDARD" || plan === "PREMIUM";
+    const isEmpty = documents.length === 0;
+    const submitSearch = (e: React.FormEvent) => {
+        e.preventDefault();
+        const q = query.trim();
+        if (q) navigate(`/search?q=${encodeURIComponent(q)}`);
+    };
+    const askAiFromBar = () => {
+        if (!canAsk) { navigate("/plans"); return; }
+        openAiPanel(query.trim() || undefined);
+        setQuery("");
+    };
+    const unread = syncStatus?.new_count ?? 0;
+
     return (
         <div className={styles.container}>
 
             <div className={styles.header}>
                 <h1 className={styles.greeting}>
-                    안녕하세요{userName ? ` ${userName}님` : ""}.
+                    안녕하세요{userName ? ` ${userName}님` : ""}
                 </h1>
                 <span className={styles.planBadge}>{plan}</span>
             </div>
 
-            <div className={styles.statsRow}>
-                <div className={styles.statCard}>
-                    <p className={styles.statLabel}>전체 문서</p>
-                    <p className={styles.statValue}>{documents.length}</p>
-                </div>
-                <div className={styles.statCard}>
-                    <p className={styles.statLabel}>이번 주 추가</p>
-                    <p className={styles.statValue}>{thisWeekCount}</p>
-                </div>
-                <div className={styles.statCard}>
-                    <p className={styles.statLabel}>태그</p>
-                    <p className={styles.statValue}>{uniqueTagCount}</p>
-                </div>
-            </div>
+            {/* 검색과 AI 질문을 한 칸에서 (UIbowl · Runway 첫 화면) */}
+            <form className={styles.askBar} onSubmit={submitSearch} role="search">
+                <Search size={18} className={styles.askIcon} aria-hidden="true" />
+                <input
+                    className={styles.askInput}
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="문서를 찾거나 AI에게 물어보세요"
+                    aria-label="문서 검색 또는 AI 질문"
+                />
+                <button type="submit" className={styles.askSearchBtn}>검색</button>
+                <button type="button" className={styles.askAiBtn} onClick={askAiFromBar}>
+                    <Sparkles size={14} aria-hidden="true" /> AI에게 묻기
+                </button>
+            </form>
 
-            {recentDocs.length > 0 && (
-                <div className={styles.section}>
-                    <p className={styles.sectionLabel}>최근 문서</p>
-                    <div className={styles.recentList}>
-                        {recentDocs.map((doc) => (
-                            <div
-                                key={doc.id}
-                                className={styles.recentRow}
-                                onClick={() => navigate(`/documents/${doc.id}`)}
-                            >
-                                <span className={styles.recentTitle}>{doc.title}</span>
-                                <span className={styles.recentDate}>{formatDate(doc.created_at)}</span>
-                            </div>
-                        ))}
+            {isEmpty ? (
+                /* 처음 쓰는 사람용 시작 카드 (UIbowl · Runway 빈 화면) */
+                <section className={styles.onboard}>
+                    <div className={styles.onboardHead}>
+                        <h2 className={styles.onboardTitle}>세 단계만 하면 Neatly가 정리해 드려요</h2>
+                        <span className={styles.onboardCount}>{gmailConnected ? 2 : 1} / 3 완료</span>
                     </div>
-                </div>
-            )}
+                    <div className={styles.progress}><div className={styles.progressBar} style={{ width: gmailConnected ? "66%" : "33%" }} /></div>
+                    <ol className={styles.steps}>
+                        <li className={styles.stepDone}>
+                            <span className={styles.stepDot}><Check size={15} strokeWidth={3} /></span>
+                            <span className={styles.stepText}><b>가입하기</b></span>
+                        </li>
+                        <li className={styles.stepNow}>
+                            <span className={styles.stepNo}>2</span>
+                            <span className={styles.stepText}><b>첫 파일 올리기</b><small>PDF · DOCX · TXT를 올리면 AI가 3~4문장으로 바로 요약해요</small></span>
+                            <button type="button" className={styles.stepBtn} onClick={() => navigate("/documents/new")}>파일 올리기</button>
+                        </li>
+                        <li className={gmailConnected ? styles.stepDone : styles.step}>
+                            {gmailConnected
+                                ? <span className={styles.stepDot}><Check size={15} strokeWidth={3} /></span>
+                                : <span className={styles.stepNo}>3</span>}
+                            <span className={styles.stepText}><b>Gmail 연결하기</b><small>새 메일이 오면 문서로 바꿔 요약하고 일정도 찾아 줘요</small></span>
+                            {!gmailConnected && <button type="button" className={styles.stepBtnLine} onClick={() => navigate("/settings")}>연결하기</button>}
+                        </li>
+                    </ol>
+                </section>
+            ) : (
+                <>
+                    <div className={styles.statsRow}>
+                        <div className={styles.statCard}>
+                            <p className={styles.statLabel}>전체 문서</p>
+                            <p className={styles.statValue}>{documents.length}</p>
+                        </div>
+                        <div className={styles.statCard}>
+                            <p className={styles.statLabel}>이번 주 추가</p>
+                            <p className={styles.statValue}>{thisWeekCount}</p>
+                        </div>
+                        {isPremium && gmailConnected ? (
+                            <button type="button" className={styles.statCardLink} onClick={() => navigate("/emails")}>
+                                <span className={styles.statLabel}>안 읽은 메일</span>
+                                <span className={styles.statValue}>{unread}</span>
+                            </button>
+                        ) : (
+                            <div className={styles.statCard}>
+                                <p className={styles.statLabel}>태그</p>
+                                <p className={styles.statValue}>{uniqueTagCount}</p>
+                            </div>
+                        )}
+                    </div>
 
-            {todayEvents.length > 0 && (
-                <div className={styles.section}>
-                    <p className={styles.sectionLabel}>오늘 일정</p>
-                    <div className={styles.recentList}>
-                        {todayEvents.map((ev) => (
-                            <div
-                                key={ev.id}
-                                className={styles.recentRow}
-                                onClick={() => navigate("/calendar")}
-                            >
-                                <span className={styles.recentTitle}>{ev.title}</span>
-                                <span className={styles.recentDate}>
-                                    {new Date(ev.event_date).toLocaleTimeString("ko-KR", {
-                                        hour: "2-digit",
-                                        minute: "2-digit",
-                                        hour12: false,
-                                    })}
-                                </span>
+                    <div className={styles.twoCol}>
+                        <section className={styles.section}>
+                            <div className={styles.sectionHead}>
+                                <h2 className={styles.sectionTitle}>최근 문서</h2>
+                                <button type="button" className={styles.moreLink} onClick={() => navigate("/documents")}>전체 보기</button>
                             </div>
-                        ))}
+                            <div className={styles.recentList}>
+                                {recentDocs.map((doc) => (
+                                    <button
+                                        key={doc.id}
+                                        type="button"
+                                        className={styles.recentRow}
+                                        onClick={() => navigate(`/documents/${doc.id}`)}
+                                    >
+                                        <span className={doc.sender ? styles.docIconMail : styles.docIcon}>
+                                            {doc.sender ? <Mail size={14} /> : <FileText size={14} />}
+                                        </span>
+                                        <span className={styles.recentTitle}>{doc.title}</span>
+                                        <span className={styles.recentDate}>{formatDate(doc.created_at)}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        </section>
+
+                        <section className={styles.section}>
+                            <h2 className={styles.sectionTitle}>오늘</h2>
+                            <div className={styles.todayCard}>
+                                {todayEvents.length === 0 ? (
+                                    <p className={styles.todayEmpty}>오늘 일정이 없어요</p>
+                                ) : todayEvents.map((ev) => (
+                                    <button key={ev.id} type="button" className={styles.todayEvent} onClick={() => navigate("/calendar")}>
+                                        <span className={styles.todayTime}>
+                                            {new Date(ev.event_date).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false })}
+                                        </span>
+                                        <span className={styles.todayTitle}>{ev.title}</span>
+                                    </button>
+                                ))}
+                                <button type="button" className={styles.moreLink} onClick={() => navigate("/calendar")}>캘린더 열기 →</button>
+                            </div>
+                            <div className={styles.todayCard}>
+                                {isPremium ? (
+                                    gmailConnected ? (
+                                        <>
+                                            <p className={styles.todayStrong}>Gmail 자동 분류 켜짐</p>
+                                            {syncStatus?.last_sync && (
+                                                <p className={styles.todayMeta}>
+                                                    마지막 동기화 {new Date(syncStatus.last_sync).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}
+                                                </p>
+                                            )}
+                                            <button className={styles.upgradeButtonOutline} onClick={handleGmailSync} disabled={syncingGmail}>
+                                                {syncingGmail ? "동기화 중..." : "지금 동기화"}
+                                            </button>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <p className={styles.todayStrong}>Gmail이 아직 연결되지 않았어요</p>
+                                            <button className={styles.upgradeButtonOutline} onClick={() => navigate("/settings")}>Gmail 연결하기</button>
+                                        </>
+                                    )
+                                ) : (
+                                    <>
+                                        <p className={styles.todayStrong}>Gmail 자동 분류 <span className={styles.premiumBadge}>Premium</span></p>
+                                        <p className={styles.todayMeta}>메일이 오면 요약해서 문서로 정리해요</p>
+                                        <button className={styles.upgradeButtonOutline} onClick={() => navigate("/plans")}>업그레이드</button>
+                                    </>
+                                )}
+                            </div>
+                        </section>
                     </div>
-                </div>
+                </>
             )}
 
             <div className={styles.premiumCard}>
@@ -442,66 +542,7 @@ export default function Dashboard() {
                 )}
             </div>
 
-            <div className={styles.premiumCard}>
-                <div className={styles.premiumCardHeader}>
-                    <p className={styles.premiumCardTitle}>Gmail 자동 분류</p>
-                    <span className={styles.premiumBadge}>Premium</span>
-                    {isPremium && gmailConnected && syncStatus?.last_sync && (
-                        <span className={styles.syncMeta}>
-                            마지막 동기화 {new Date(syncStatus.last_sync).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}
-                        </span>
-                    )}
-                </div>
-                <p className={styles.premiumCardDesc}>
-                    이메일이 도착하면 자동으로 요약해 문서로 변환하고, 폴더와 태그를 달아 정리합니다.
-                </p>
-
-                <div className={styles.featureList}>
-                    {[
-                        "실시간 이메일 수신 감지",
-                        "AI 자동 요약 및 문서 변환",
-                        "폴더·태그 자동 분류",
-                    ].map((item) => (
-                        <div key={item} className={isPremium ? styles.featureItem : styles.featureItemLocked}>
-                            <span className={styles.featureDot} />
-                            <span>{item}</span>
-                        </div>
-                    ))}
-                </div>
-
-                {isPremium ? (
-                    gmailConnected ? (
-                        <div className={styles.gmailSyncRow}>
-                            {syncStatus?.new_count ? (
-                                <span
-                                    className={styles.newEmailBadge}
-                                    onClick={() => navigate("/emails")}
-                                    role="button"
-                                    tabIndex={0}
-                                >
-                                    안 읽은 이메일 {syncStatus.new_count}개
-                                </span>
-                            ) : null}
-                            <button
-                                className={styles.upgradeButtonOutline}
-                                onClick={handleGmailSync}
-                                disabled={syncingGmail}
-                            >
-                                {syncingGmail ? "동기화 중..." : "지금 동기화"}
-                            </button>
-                        </div>
-                    ) : (
-                        <button className={styles.upgradeButtonOutline} onClick={() => navigate("/settings")}>
-                            Gmail 연결하기
-                        </button>
-                    )
-                ) : (
-                    <button className={styles.upgradeButtonOutline} onClick={() => navigate("/plans")}>
-                        업그레이드
-                    </button>
-                )}
-            </div>
-
+            <AiChatFab workspace hideButton />
         </div>
     );
 }

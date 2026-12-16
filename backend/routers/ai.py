@@ -4,7 +4,8 @@ from ai_client import create_chat_completion, GROQ_MODEL_FAST, GROQ_MODEL_SMART
 import os
 from dotenv import load_dotenv
 from sqlalchemy.orm import Session
-from models import Document, User
+from datetime import datetime, timedelta
+from models import CalendarEvent, Document, User
 from routers.auth import get_current_user, get_db
 
 load_dotenv()
@@ -45,6 +46,37 @@ def summarize(data: SummaryRequest):
     except Exception:
         raise HTTPException(status_code=502, detail="AI 요약에 실패했습니다. 잠시 후 다시 시도해주세요.")
 
+
+def _workspace_context(db: Session, user_id: str, limit: int = 40) -> str:
+    """최근 문서 · 메일 제목과 요약, 앞으로 2주 일정을 한 덩어리 참고자료로 만든다 (6000자 이내)."""
+    docs = (
+        db.query(Document)
+        .filter(Document.user_id == user_id, Document.deleted_at == None)
+        .order_by(Document.created_at.desc())
+        .limit(limit)
+        .all()
+    )
+    now = datetime.utcnow()
+    events = (
+        db.query(CalendarEvent)
+        .filter(CalendarEvent.user_id == user_id, CalendarEvent.event_date >= now - timedelta(days=1),
+                CalendarEvent.event_date <= now + timedelta(days=14))
+        .order_by(CalendarEvent.event_date)
+        .limit(20)
+        .all()
+    )
+    lines = [f"오늘(UTC 기준): {now:%Y-%m-%d}"]
+    for d in docs:
+        kind = "메일" if d.gmail_message_id else "문서"
+        body = (d.summary or d.raw_text or "").strip().replace("\n", " ")[:160]
+        when = d.created_at.strftime("%m/%d") if d.created_at else ""
+        lines.append(f"- [{kind} {when}] {d.title}: {body}")
+    for e in events:
+        lines.append(f"- [일정 {e.event_date:%m/%d %H:%M}] {e.title}")
+    if len(lines) == 1:
+        return ""
+    return "\n".join(lines)[:6000]
+
 @router.post("/ai/ask")
 def ask_document(
     data: AskRequest,
@@ -68,7 +100,10 @@ def ask_document(
     elif data.text:
         context = data.text.strip()[:6000]
     else:
-        raise HTTPException(status_code=422, detail="document_id 또는 text를 제공해야 합니다.")
+        # 대시보드 AI 패널: 특정 문서 없이 묻는 질문은 최근 문서 · 메일과 다가오는 일정을 참고자료로 쓴다
+        context = _workspace_context(db, current_user.id)
+        if not context:
+            raise HTTPException(status_code=422, detail="아직 참고할 문서가 없어요. 문서를 올리거나 Gmail을 연결해 주세요.")
 
     history_messages = [
         {"role": "user" if m.role == "user" else "assistant", "content": m.text}

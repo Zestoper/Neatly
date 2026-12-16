@@ -12,6 +12,7 @@ import { useToast } from "../context/ToastContext";
 import ConfirmModal from "./ConfirmModal";
 import styles from "./Sidebar.module.css";
 import { Menu, Pencil, X } from "lucide-react";
+import { useTheme } from '../hooks/useTheme'
 
 type Folder = {
     id: string;
@@ -25,6 +26,7 @@ type SidebarProps = {
 };
 
 export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
+    const theme = useTheme()
     const navigate = useNavigate();
     const { pathname } = useLocation();
 
@@ -580,6 +582,11 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
             </nav>
 
             <div className={styles.bottom}>
+                <div className={styles.themeToggle} role="group" aria-label="화면 테마">
+                    {([['light', '밝게'], ['dark', '어둡게'], ['system', '시스템']] as const).map(([v, label]) => (
+                        <button key={v} type="button" aria-pressed={theme.choice === v} onClick={() => theme.setChoice(v)}>{label}</button>
+                    ))}
+                </div>
                 <button className={styles.logoutButton} onClick={handleLogout}>
                     로그아웃
                 </button>

@@ -1,19 +1,51 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
 
 :root {
-  --color-text:         #1a1915;
-  --color-text-gray:    #8a8784;
+  /* B안 (Workspace 블루) — 흰 바탕 · 파란 포인트 · 둥근 모양 */
+  color-scheme: light;
+  --color-text:         #1f1f1f;
+  --color-text-gray:    #5f6368;
   --color-bg:           #ffffff;
-  --color-sidebar:      #f7f6f3;
-  --color-border:       #e8e7e4;
-  --color-hover:        #f0efec;
-  --color-button:       #1a1915;
+  --color-elevated:     #ffffff;
+  --color-sidebar:      #f0f4f9;
+  --color-border:       #e1e5ea;
+  --color-hover:        #e9eef6;
+  --color-button:       #1a73e8;
   --color-button-text:  #ffffff;
-  --color-accent:       #5e5ef6;
-  --color-accent-soft:  #eeeeff;
-  --color-surface:      #f7f6f3;
-  --color-surface-hover: #f0efec;
-  --color-text-muted:   #8a8784;
+  --color-accent:       #1a73e8;
+  --color-accent-strong:#0b57d0;
+  --color-accent-soft:  #e8f0fe;
+  --color-on-accent:    #ffffff;
+  --color-surface:      #f0f4f9;
+  --color-surface-hover: #e9eef6;
+  --color-text-muted:   #5f6368;
+  --color-danger-soft:  #fde8e8;
+  --color-warn-soft:    #fff8f0;
+  --radius-card: 16px;
+  --radius-pill: 999px;
+}
+
+/* 다크 모드 — 설정(밝게/어둡게/시스템)에 따라 <html data-theme="dark"> 가 붙는다 */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-text:         #e3e3e3;
+  --color-text-gray:    #a8abb0;
+  --color-bg:           #131314;
+  --color-elevated:     #1e1f20;
+  --color-sidebar:      #1b1c1d;
+  --color-border:       #333537;
+  --color-hover:        #282a2c;
+  --color-button:       #a8c7fa;
+  --color-button-text:  #062e6f;
+  --color-accent:       #a8c7fa;
+  --color-accent-strong:#d3e3fd;
+  --color-accent-soft:  #1f3760;
+  --color-on-accent:    #062e6f;
+  --color-surface:      #1e1f20;
+  --color-surface-hover: #282a2c;
+  --color-text-muted:   #a8abb0;
+  --color-danger-soft:  #3b1f1f;
+  --color-warn-soft:    #3a2f1c;
 }
 
 *, *::before, *::after {

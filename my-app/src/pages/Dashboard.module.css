@@ -11,6 +11,7 @@
 }
 
 .greeting {
+  margin: 0;
   font-size: 26px;
   font-weight: 700;
   color: var(--color-text);
@@ -33,12 +34,30 @@
   gap: 10px;
 }
 
-.statCard {
+.statCard,
+.statCardLink {
   flex: 1;
-  padding: 18px 20px;
-  background: var(--color-sidebar);
-  border-radius: 10px;
+  min-width: 0;
+  padding: 16px 18px;
+  background: var(--color-elevated);
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+.statCardLink {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.statCardLink:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
 }
 
 .statLabel {
@@ -80,6 +99,13 @@
 
 .recentRow {
   display: flex;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
   justify-content: space-between;
   align-items: center;
   padding: 11px 4px;
@@ -121,11 +147,11 @@
 .premiumCard {
   padding: 22px 24px;
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: var(--color-bg);
+  background: var(--color-elevated);
 }
 
 .premiumCardHeader {
@@ -228,7 +254,7 @@
   font-size: 12px;
   padding: 7px 18px;
   background: var(--color-text);
-  color: #fff;
+  color: var(--color-bg);
   border: none;
   border-radius: 6px;
   cursor: pointer;
@@ -420,5 +446,348 @@
   .syncMeta {
     margin-left: 0;
     width: 100%;
+  }
+}
+
+
+/* ── 개편: 검색 + AI 질문 입력창 ── */
+.askBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 16px;
+  background: var(--color-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+
+.askBar:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+.askIcon {
+  color: var(--color-text-gray);
+  flex: none;
+}
+
+.askInput {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 15px;
+  padding: 10px 0;
+}
+
+.askSearchBtn,
+.askAiBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--radius-pill);
+  padding: 10px 16px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.askSearchBtn {
+  border: 1px solid var(--color-border);
+  background: var(--color-elevated);
+  color: var(--color-text);
+}
+
+.askSearchBtn:hover {
+  background: var(--color-hover);
+}
+
+.askAiBtn {
+  border: 0;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.askAiBtn:hover {
+  opacity: 0.9;
+}
+
+/* ── 최근 문서 · 오늘 ── */
+.twoCol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.twoCol > .section:first-child {
+  flex: 2 1 360px;
+  min-width: 0;
+}
+
+.twoCol > .section:last-child {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.sectionHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.sectionTitle {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--color-text);
+}
+
+.moreLink {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--color-accent-strong);
+  cursor: pointer;
+  text-align: left;
+}
+
+.docIcon,
+.docIconMail {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface);
+  color: var(--color-text-gray);
+}
+
+.docIconMail {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+.todayCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px 16px;
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+}
+
+.todayEmpty,
+.todayMeta {
+  font-size: 13px;
+  color: var(--color-text-gray);
+}
+
+.todayStrong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.todayEvent {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  font: inherit;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.todayTime {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-accent-strong);
+  flex: none;
+}
+
+.todayTitle {
+  font-size: 13px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── 처음 쓰는 사람용 시작 카드 ── */
+.onboard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.onboardHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.onboardTitle {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.onboardCount {
+  font-size: 13px;
+  color: var(--color-text-gray);
+}
+
+.progress {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-hover);
+  overflow: hidden;
+}
+
+.progressBar {
+  height: 100%;
+  background: var(--color-accent);
+  border-radius: inherit;
+}
+
+.steps {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.step,
+.stepNow,
+.stepDone {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-elevated);
+}
+
+.stepNow {
+  border: 1.5px solid var(--color-accent);
+}
+
+.stepDone {
+  background: var(--color-surface);
+}
+
+.stepDone .stepText b {
+  color: var(--color-text-gray);
+  text-decoration: line-through;
+}
+
+.stepNo,
+.stepDot {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  background: var(--color-hover);
+  color: var(--color-text-gray);
+}
+
+.stepNow .stepNo {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+.stepDot {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.stepText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 15px;
+}
+
+.stepText small {
+  font-size: 13px;
+  color: var(--color-text-gray);
+}
+
+.stepBtn,
+.stepBtnLine {
+  border-radius: var(--radius-pill);
+  padding: 10px 16px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.stepBtn {
+  border: 0;
+  background: var(--color-button);
+  color: var(--color-button-text);
+}
+
+.stepBtnLine {
+  border: 1px solid var(--color-border);
+  background: var(--color-elevated);
+  color: var(--color-text);
+}
+
+@media (max-width: 767px) {
+  .askBar {
+    flex-wrap: wrap;
+    border-radius: var(--radius-card);
+    padding: 10px;
+  }
+
+  .askInput {
+    flex-basis: calc(100% - 30px);
+  }
+
+  .askSearchBtn,
+  .askAiBtn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .statsRow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .statCard,
+  .statCardLink {
+    padding: 12px;
   }
 }
