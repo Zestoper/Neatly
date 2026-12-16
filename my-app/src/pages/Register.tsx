@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { Check } from "lucide-react";
-import { registerUser } from "../api/users";
+import { checkEmailAvailable, registerUser } from "../api/users";
 import { socialLoginUrl } from "../api/auth";
 import { useToast } from "../context/ToastContext";
 import AuthShell from "../components/AuthShell";
@@ -32,16 +32,53 @@ export default function Register() {
     const [loading, setLoading] = useState(false);
     const { showToast } = useToast();
 
+    // 이메일 중복 확인: 입력을 멈추고 0.5초 뒤에 서버에 물어본다
+    // result는 "어떤 이메일을 확인했는지"까지 같이 들고 있어서 입력이 바뀌면 자동으로 무효가 된다
+    const [emailCheck, setEmailCheck] = useState<{ email: string; available: boolean } | null>(null);
+    const [checkingEmail, setCheckingEmail] = useState<string | null>(null);
+    const checkSeq = useRef(0);
+    const trimmedEmail = email.trim();
+    const emailLooksValid = EMAIL_RE.test(trimmedEmail);
+
+    const runEmailCheck = async (target: string): Promise<boolean | null> => {
+        const seq = ++checkSeq.current;
+        setCheckingEmail(target);
+        try {
+            const available = await checkEmailAvailable(target);
+            if (seq === checkSeq.current) setEmailCheck({ email: target, available });
+            return available;
+        } catch {
+            return null; // 서버가 잠들어 있거나 오류면 막지 않고 마지막 가입 단계에서 다시 확인한다
+        } finally {
+            if (seq === checkSeq.current) setCheckingEmail(null);
+        }
+    };
+
+    useEffect(() => {
+        if (step !== 1 || !emailLooksValid) return;
+        const t = window.setTimeout(() => { runEmailCheck(trimmedEmail); }, 500);
+        return () => window.clearTimeout(t);
+    }, [trimmedEmail, emailLooksValid, step]);
+
+    const emailStatus: "idle" | "checking" | "ok" | "taken" =
+        !emailLooksValid ? "idle"
+        : emailCheck?.email === trimmedEmail ? (emailCheck.available ? "ok" : "taken")
+        : checkingEmail === trimmedEmail ? "checking"
+        : "idle";
+
     const longEnough = password.length >= 8;
     const same = password.length > 0 && password === passwordCheck;
 
-    const nextFromEmail = (e: FormEvent) => {
+    const nextFromEmail = async (e: FormEvent) => {
         e.preventDefault();
-        if (!EMAIL_RE.test(email.trim())) {
+        if (!emailLooksValid) {
             showToast("이메일 주소를 다시 확인해주세요.");
             return;
         }
-        setEmail(email.trim());
+        // 아직 확인 전이면 지금 확인한다
+        const available = emailCheck?.email === trimmedEmail ? emailCheck.available : await runEmailCheck(trimmedEmail);
+        if (available === false) return; // 입력칸 아래 안내가 이미 보인다
+        setEmail(trimmedEmail);
         setStep(2);
     };
 
@@ -115,10 +152,21 @@ export default function Register() {
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             autoFocus
+                            aria-invalid={emailStatus === "taken"}
+                            aria-describedby="email-status"
                         />
                     </label>
+                    <p id="email-status" className={styles.emailStatus} aria-live="polite">
+                        {emailStatus === "checking" && <span>확인하는 중…</span>}
+                        {emailStatus === "ok" && <span className={styles.emailOk}><Check size={14} /> 가입할 수 있는 이메일이에요</span>}
+                        {emailStatus === "taken" && (
+                            <span className={styles.emailTaken}>
+                                이미 가입된 이메일이에요. <Link to="/login">로그인하기</Link>
+                            </span>
+                        )}
+                    </p>
 
-                    <button type="submit" className={styles.button}>이메일로 계속하기</button>
+                    <button type="submit" className={styles.button} disabled={emailStatus === "taken"}>이메일로 계속하기</button>
 
                     <p className={styles.footer}>
                         이미 계정이 있으신가요? <Link to="/login">로그인</Link>

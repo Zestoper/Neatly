@@ -18,6 +18,12 @@ export const registerUser = async (
     return res.data;
 }
 
+// 회원가입 첫 단계: 이미 가입된 이메일인지 바로 확인
+export const checkEmailAvailable = async (email: string): Promise<boolean> => {
+    const res = await api.get("/register/check-email", { params: { email } });
+    return res.data.available as boolean;
+}
+
 export const updateMe = async (data: {
     name?: string;
     phone?: string;
