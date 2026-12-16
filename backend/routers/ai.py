@@ -60,7 +60,9 @@ def _workspace_context(db: Session, user_id: str, limit: int = 40) -> str:
     events = (
         db.query(CalendarEvent)
         .filter(CalendarEvent.user_id == user_id, CalendarEvent.event_date >= now - timedelta(days=1),
-                CalendarEvent.event_date <= now + timedelta(days=14))
+                CalendarEvent.event_date <= now + timedelta(days=14),
+                # 메일에서 찾았지만 사용자가 아직 "추가"를 안 누른 후보는 캘린더에 없으니 뺀다
+                CalendarEvent.confirmed == True)
         .order_by(CalendarEvent.event_date)
         .limit(20)
         .all()

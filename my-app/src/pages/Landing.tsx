@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
 import AiSummaryDemo from "../components/AiSummaryDemo";
 import styles from "./Landing.module.css";
 import { CalendarCheck, FileText, Mail, Sparkles } from "lucide-react";
@@ -37,6 +38,12 @@ const FAQS = [
 
 export default function Landing() {
     const loggedIn = !!localStorage.getItem("token");
+    const { hash } = useLocation();
+
+    // 다른 화면에서 /#pricing 처럼 들어오면 그 구역으로 이동 (페이지 안에서 스크롤하는 구조라 직접 옮긴다)
+    useEffect(() => {
+        if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+    }, [hash]);
     const startTo = loggedIn ? "/dashboard" : "/register";
     const startLabel = loggedIn ? "대시보드로 이동" : "무료로 시작하기";
 
