@@ -5,6 +5,7 @@ import { Check } from "lucide-react";
 import { checkEmailAvailable, registerUser } from "../api/users";
 import { socialLoginUrl } from "../api/auth";
 import { useToast } from "../context/ToastContext";
+import { isAllowedEmailDomain } from "../constants/emailDomains";
 import AuthShell from "../components/AuthShell";
 import styles from "./Auth.module.css";
 
@@ -38,7 +39,9 @@ export default function Register() {
     const [checkingEmail, setCheckingEmail] = useState<string | null>(null);
     const checkSeq = useRef(0);
     const trimmedEmail = email.trim();
-    const emailLooksValid = EMAIL_RE.test(trimmedEmail);
+    const emailFormatOk = EMAIL_RE.test(trimmedEmail);
+    const emailDomainOk = emailFormatOk && isAllowedEmailDomain(trimmedEmail);
+    const emailLooksValid = emailDomainOk; // 서버에 물어볼 만한 이메일인지
 
     const runEmailCheck = async (target: string): Promise<boolean | null> => {
         const seq = ++checkSeq.current;
@@ -54,14 +57,22 @@ export default function Register() {
         }
     };
 
+    // 다 치기 전(naver.co 까지만 친 상태 등)에 빨간 안내가 깜빡이지 않게 입력을 멈춘 뒤에만 도메인 안내를 띄운다
+    const [settledEmail, setSettledEmail] = useState("");
+    useEffect(() => {
+        const t = window.setTimeout(() => setSettledEmail(trimmedEmail), 600);
+        return () => window.clearTimeout(t);
+    }, [trimmedEmail]);
+
     useEffect(() => {
         if (step !== 1 || !emailLooksValid) return;
         const t = window.setTimeout(() => { runEmailCheck(trimmedEmail); }, 500);
         return () => window.clearTimeout(t);
     }, [trimmedEmail, emailLooksValid, step]);
 
-    const emailStatus: "idle" | "checking" | "ok" | "taken" =
-        !emailLooksValid ? "idle"
+    const emailStatus: "idle" | "checking" | "ok" | "taken" | "domain" =
+        emailFormatOk && !emailDomainOk ? (settledEmail === trimmedEmail ? "domain" : "idle")
+        : !emailLooksValid ? "idle"
         : emailCheck?.email === trimmedEmail ? (emailCheck.available ? "ok" : "taken")
         : checkingEmail === trimmedEmail ? "checking"
         : "idle";
@@ -71,10 +82,11 @@ export default function Register() {
 
     const nextFromEmail = async (e: FormEvent) => {
         e.preventDefault();
-        if (!emailLooksValid) {
+        if (!emailFormatOk) {
             showToast("이메일 주소를 다시 확인해주세요.");
             return;
         }
+        if (!emailDomainOk) return; // 입력칸 아래 안내가 이미 보인다
         // 아직 확인 전이면 지금 확인한다
         const available = emailCheck?.email === trimmedEmail ? emailCheck.available : await runEmailCheck(trimmedEmail);
         if (available === false) return; // 입력칸 아래 안내가 이미 보인다
@@ -152,13 +164,16 @@ export default function Register() {
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             autoFocus
-                            aria-invalid={emailStatus === "taken"}
+                            aria-invalid={emailStatus === "taken" || emailStatus === "domain"}
                             aria-describedby="email-status"
                         />
                     </label>
                     <p id="email-status" className={styles.emailStatus} aria-live="polite">
                         {emailStatus === "checking" && <span>확인하는 중…</span>}
                         {emailStatus === "ok" && <span className={styles.emailOk}><Check size={14} /> 가입할 수 있는 이메일이에요</span>}
+                        {emailStatus === "domain" && (
+                            <span className={styles.emailTaken}>naver · gmail · daum 같은 메일 서비스 주소로만 가입할 수 있어요.</span>
+                        )}
                         {emailStatus === "taken" && (
                             <span className={styles.emailTaken}>
                                 이미 가입된 이메일이에요. <Link to="/login">로그인하기</Link>
@@ -166,7 +181,7 @@ export default function Register() {
                         )}
                     </p>
 
-                    <button type="submit" className={styles.button} disabled={emailStatus === "taken"}>이메일로 계속하기</button>
+                    <button type="submit" className={styles.button} disabled={emailStatus === "taken" || emailStatus === "domain"}>이메일로 계속하기</button>
 
                     <p className={styles.footer}>
                         이미 계정이 있으신가요? <Link to="/login">로그인</Link>
