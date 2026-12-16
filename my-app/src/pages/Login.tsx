@@ -63,7 +63,7 @@ export default function Login() {
     };
 
     return (
-        <AuthShell title="다시 오신 걸 환영해요" sub="Neatly 계정으로 로그인하세요.">
+        <AuthShell title={<>내 문서와 메일을 아는 AI가<br />읽어야 할 것만 골라 줘요</>}>
             <div className={styles.socialRow}>
                 <a href={socialLoginUrl("kakao")} className={`${styles.socialBtn} ${styles.kakaoBtn}`}>
                     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.58 2 11c0 2.85 1.86 5.35 4.66 6.77l-.95 3.48c-.08.3.26.54.52.37l4.16-2.75c.53.07 1.06.11 1.61.11 5.52 0 10-3.58 10-8S17.52 3 12 3z" /></svg>
@@ -75,7 +75,7 @@ export default function Login() {
                 </a>
             </div>
 
-            <div className={styles.socialDivider}><span>또는 이메일로</span></div>
+            <div className={styles.socialDivider}><span>또는</span></div>
 
             <label className={styles.field}>
                 <span>이메일</span>
