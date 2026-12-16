@@ -84,6 +84,12 @@ def search_users(
         for u in results
     ]
 
+# 회원가입 첫 단계에서 이메일을 입력하자마자 이미 가입된 주소인지 알려 준다 (가입 때 검사와 같은 기준)
+@router.get("/register/check-email")
+def check_email(email: EmailStr, db: Session = Depends(get_db)):
+    exists = db.query(User.id).filter(User.email == email).first() is not None
+    return {"available": not exists}
+
 @router.post("/register")
 def register(user: UserCreate, db: Session = Depends(get_db)):
     if len(user.password) < 8:

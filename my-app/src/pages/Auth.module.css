@@ -271,6 +271,39 @@
   color: var(--color-text-gray);
 }
 
+/* ── 이메일 중복 확인 안내 ── */
+.input[aria-invalid="true"] {
+  border-color: #d93025;
+}
+
+.emailStatus {
+  margin: -8px 0 0;
+  min-height: 18px;
+  font-size: 13px;
+  color: var(--color-text-gray);
+}
+
+.emailStatus span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.emailOk {
+  color: #188038;
+  font-weight: 600;
+}
+
+.emailTaken {
+  color: #d93025;
+  font-weight: 600;
+}
+
+.emailTaken a {
+  color: var(--color-accent-strong);
+  margin-left: 4px;
+}
+
 /* ── 회원가입 단계 ── */
 .progress {
   display: flex;
