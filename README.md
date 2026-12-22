@@ -4,6 +4,11 @@ AI 기반 문서 관리 플랫폼. 문서 업로드, Gmail 연동, AI 요약·�
 ## 시연 영상
 https://github.com/user-attachments/assets/dd162714-f86d-4e3a-a5b9-10f5ddbdd893
 
+### 화면 미리보기
+![Neatly 화면 미리보기](docs/demo.gif)
+
+> 랜딩(기능 · 세 단계 · 요금제 · 자주 묻는 질문) → 로그인 화면 · 배포된 실제 사이트에서 녹화
+
 **서비스**: https://neatly.junyoungp.dev
 > 백엔드는 Render 무료 플랜이라 처음 접속 시 서버가 깨어나는 데 최대 1분 정도 걸립니다.
 
