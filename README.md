@@ -1,10 +1,7 @@
 # Neatly — AI 이메일 · 문서 정리 비서
 AI 기반 문서 관리 플랫폼. 문서 업로드, Gmail 연동, AI 요약·브리핑, 실시간 채팅을 하나의 서비스에서 제공합니다.
 
-## 시연 영상
-https://github.com/user-attachments/assets/dd162714-f86d-4e3a-a5b9-10f5ddbdd893
-
-### 화면 미리보기
+## 화면 미리보기
 ![Neatly 화면 미리보기](docs/demo.gif)
 
 > 랜딩(기능 · 세 단계 · 요금제 · 자주 묻는 질문) → 로그인 화면 · 배포된 실제 사이트에서 녹화
