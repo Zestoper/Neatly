@@ -171,6 +171,7 @@ export default function Landing() {
 
                 <section id="pricing" className={styles.section}>
                     <h2 className={styles.sectionTitle}>필요한 만큼만 고르세요</h2>
+                    <p className={styles.sectionSub}>포트폴리오 데모 버전이라 실제 결제 없이 모든 플랜을 무료로 체험할 수 있어요.</p>
                     <div className={styles.plans}>
                         {PLANS.map((p) => (
                             <div key={p.name} className={p.pick ? `${styles.plan} ${styles.planPick}` : styles.plan}>
