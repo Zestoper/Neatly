@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import or_
 from models import Document, Tag, DocumentTag
 from routers.auth import get_current_user, get_db
-from routers.documents import doc_with_tags
+from routers.documents import docs_with_tags_batch
 from models import User
 
 router = APIRouter()
@@ -58,4 +58,4 @@ def search_documents(
             results.append(doc)
 
     results.sort(key=lambda d: d.created_at, reverse=True)
-    return [doc_with_tags(doc, db) for doc in results]
+    return docs_with_tags_batch(results, db)

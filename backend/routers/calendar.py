@@ -26,12 +26,18 @@ class EventUpdate(BaseModel):
     email_id: str | None = None
     email_subject: str | None = None
 
-def _event_dict(ev: CalendarEvent, db: Session) -> dict:
+def _event_dicts(events: list[CalendarEvent], db: Session) -> list[dict]:
+    """일정마다 문서를 따로 찾지 않고, 연결된 문서 제목을 쿼리 한 번으로 가져온다."""
+    doc_ids = {ev.document_id for ev in events if ev.document_id}
+    titles = dict(
+        db.query(Document.id, Document.title).filter(Document.id.in_(doc_ids)).tuples()
+    ) if doc_ids else {}
+    return [_event_dict(ev, titles) for ev in events]
+
+def _event_dict(ev: CalendarEvent, titles: dict[str, str]) -> dict:
     doc = None
-    if ev.document_id:
-        d = db.query(Document).filter(Document.id == ev.document_id).first()
-        if d:
-            doc = {"id": str(d.id), "title": d.title}
+    if ev.document_id in titles:
+        doc = {"id": str(ev.document_id), "title": titles[ev.document_id]}
     return {
         "id": str(ev.id),
         "title": ev.title,
@@ -63,7 +69,7 @@ def list_events(
         end = datetime(year, month, last_day, 23, 59, 59)
         q = q.filter(CalendarEvent.event_date >= start, CalendarEvent.event_date <= end)
     events = q.order_by(CalendarEvent.event_date).all()
-    return [_event_dict(e, db) for e in events]
+    return _event_dicts(events, db)
 
 @router.get("/events/today")
 def today_events(
@@ -91,7 +97,7 @@ def today_events(
         .order_by(CalendarEvent.event_date)
         .all()
     )
-    return [_event_dict(e, db) for e in events]
+    return _event_dicts(events, db)
 
 # ── 메일에서 찾은 일정 확인 ──
 # 동기화 중 AI가 메일에서 마감일이 있는 할 일을 찾으면 바로 캘린더에 넣지 않고 '제안'으로 저장한다.
@@ -119,7 +125,7 @@ def list_suggestions(
         .order_by(CalendarEvent.event_date)
         .all()
     )
-    return [_event_dict(e, db) for e in events]
+    return _event_dicts(events, db)
 
 
 @router.post("/suggestions/{event_id}/confirm")
@@ -142,7 +148,7 @@ def confirm_suggestion(
     ev.confirmed = True
     db.commit()
     db.refresh(ev)
-    return _event_dict(ev, db)
+    return _event_dicts([ev], db)[0]
 
 
 @router.post("/events")
@@ -163,7 +169,7 @@ def create_event(
     db.add(ev)
     db.commit()
     db.refresh(ev)
-    return _event_dict(ev, db)
+    return _event_dicts([ev], db)[0]
 
 @router.put("/events/{event_id}")
 def update_event(
@@ -191,7 +197,7 @@ def update_event(
         ev.email_subject = body.email_subject
     db.commit()
     db.refresh(ev)
-    return _event_dict(ev, db)
+    return _event_dicts([ev], db)[0]
 
 @router.delete("/events/{event_id}")
 def delete_event(

@@ -463,21 +463,14 @@ def get_contacts(
         ChatRoomMember.user_id != current_user.id,
     ).all()
 
-    seen: set[str] = set()
-    contacts = []
-    for m in other_members:
-        if m.user_id in seen:
-            continue
-        seen.add(m.user_id)
-        user = db.query(User).filter(User.id == m.user_id).first()
-        if user:
-            contacts.append({
-                "id": str(user.id),
-                "name": user.name or "",
-                "email": user.email,
-            })
+    # 사람마다 따로 찾지 않고 한 번에 가져온다 (여러 방에 같이 있어도 한 번만, 순서는 그대로)
+    user_ids = list(dict.fromkeys(m.user_id for m in other_members))
+    users = {u.id: u for u in db.query(User).filter(User.id.in_(user_ids)).all()} if user_ids else {}
 
-    return contacts
+    return [
+        {"id": str(u.id), "name": u.name or "", "email": u.email}
+        for u in (users.get(uid) for uid in user_ids) if u
+    ]
 
 @router.post("/chat/images")
 async def upload_chat_image(
